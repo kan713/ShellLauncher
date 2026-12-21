@@ -63,6 +63,101 @@ namespace WinFormsApp1
             }
         }
 
+        /// <summary>サーバープロセスのPID。停止中はnull。</summary>
+        public int? ProcessId
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    try
+                    {
+                        return _process != null && !_process.HasExited ? _process.Id : null;
+                    }
+                    catch
+                    {
+                        return null;
+                    }
+                }
+            }
+        }
+
+        /// <summary>サーバープロセスのスレッド数。停止中・取得失敗時は0。</summary>
+        public int ThreadCount
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    try
+                    {
+                        if (_process != null && !_process.HasExited)
+                        {
+                            _process.Refresh();
+                            return _process.Threads.Count;
+                        }
+                    }
+                    catch
+                    {
+                        // 終了直後などは0として扱う
+                    }
+
+                    return 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// サーバープロセスの累計CPU時間。停止中・取得失敗時はZero。
+        /// CPU使用率は呼び出し側で前回値との差分から求める。
+        /// </summary>
+        public TimeSpan TotalProcessorTime
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    try
+                    {
+                        if (_process != null && !_process.HasExited)
+                        {
+                            _process.Refresh();
+                            return _process.TotalProcessorTime;
+                        }
+                    }
+                    catch
+                    {
+                        // 終了直後などはZeroとして扱う
+                    }
+
+                    return TimeSpan.Zero;
+                }
+            }
+        }
+
+        /// <summary>
+        /// stopコマンドを送らずにサーバープロセスを強制終了する。
+        /// 自動再起動は行わない（意図した終了として扱う）。
+        /// ワールドデータが壊れるおそれがあるため、通常はStopAsyncを使うこと。
+        /// </summary>
+        public void ForceKill()
+        {
+            Process? process;
+            lock (_lock)
+            {
+                _stopRequested = true;
+                process = _process;
+            }
+
+            if (process == null || process.HasExited)
+            {
+                return;
+            }
+
+            AppendLog("[ShellLauncher] サーバーを強制終了します。");
+            process.Kill(entireProcessTree: true);
+        }
+
         /// <summary>直近のコンソール出力（画面を開き直したときの表示用）。</summary>
         public string[] GetLogSnapshot()
         {

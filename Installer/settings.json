@@ -1,0 +1,11 @@
+{
+  "JarPath": "",
+  "JavaPath": "java",
+  "MinMemoryMb": 1024,
+  "MaxMemoryMb": 2048,
+  "ExtraArguments": "",
+  "WorkingDirectory": "",
+  "AutoRestart": false,
+  "BackupDirectory": "",
+  "BrowserPath": ""
+}

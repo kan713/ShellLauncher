@@ -6,3 +6,8 @@
 *.suo
 *.userosscache
 *.sln.docstates
+
+# Installer build output (build_setup.ps1)
+publish/
+dist/
+Installer/Release/

@@ -10,6 +10,7 @@ namespace WinFormsApp1
         private readonly TextBox _javaPathBox = new TextBox();
         private readonly TextBox _workingDirectoryBox = new TextBox();
         private readonly TextBox _backupDirectoryBox = new TextBox();
+        private readonly TextBox _browserPathBox = new TextBox();
         private readonly TextBox _extraArgumentsBox = new TextBox();
         private readonly NumericUpDown _minMemoryBox = new NumericUpDown();
         private readonly NumericUpDown _maxMemoryBox = new NumericUpDown();
@@ -23,8 +24,8 @@ namespace WinFormsApp1
 
             Text = "サーバー設定";
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(640, 420);
-            MinimumSize = new Size(520, 380);
+            ClientSize = new Size(640, 456);
+            MinimumSize = new Size(520, 416);
             FormBorderStyle = FormBorderStyle.Sizable;
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
@@ -47,6 +48,7 @@ namespace WinFormsApp1
                 () => BrowseFolder(_workingDirectoryBox));
             AddPathRow(layout, row++, "バックアップ先", _backupDirectoryBox,
                 () => BrowseFolder(_backupDirectoryBox));
+            AddPathRow(layout, row++, "ブラウザパス", _browserPathBox, BrowseBrowser);
 
             AddRow(layout, row++, "最小メモリ (MB)", _minMemoryBox);
             AddRow(layout, row++, "最大メモリ (MB)", _maxMemoryBox);
@@ -60,7 +62,7 @@ namespace WinFormsApp1
 
             var note = new Label
             {
-                Text = "作業フォルダが空の場合はjarのあるフォルダを使います。\n設定は実行ファイルと同じフォルダの settings.json に保存されます。初回起動時は作業フォルダの eula.txt でEULAへの同意が必要です。",
+                Text = "作業フォルダが空の場合はjarのあるフォルダを使います。\nブラウザパスが空の場合はFirefox ESRを自動検出し、無ければ既定のブラウザでURLを開きます。\n設定は実行ファイルと同じフォルダの settings.json に保存されます。初回起動時は作業フォルダの eula.txt でEULAへの同意が必要です。",
                 AutoSize = true,
                 Dock = DockStyle.Fill
             };
@@ -90,6 +92,7 @@ namespace WinFormsApp1
             _javaPathBox.Text = settings.JavaPath;
             _workingDirectoryBox.Text = settings.WorkingDirectory;
             _backupDirectoryBox.Text = settings.BackupDirectory;
+            _browserPathBox.Text = settings.BrowserPath ?? "";
             _extraArgumentsBox.Text = settings.ExtraArguments;
             _minMemoryBox.Minimum = 128;
             _minMemoryBox.Maximum = 1048576;
@@ -167,6 +170,19 @@ namespace WinFormsApp1
             }
         }
 
+        private void BrowseBrowser()
+        {
+            using var dialog = new OpenFileDialog
+            {
+                Title = "ブラウザの実行ファイルを選択してください（空欄ならFirefox ESRを自動検出）",
+                Filter = "ブラウザ実行ファイル (firefox.exe)|firefox.exe|実行ファイル (*.exe)|*.exe|すべてのファイル (*.*)|*.*"
+            };
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                _browserPathBox.Text = dialog.FileName;
+            }
+        }
+
         private void BrowseFolder(TextBox target)
         {
             using var dialog = new FolderBrowserDialog();
@@ -187,6 +203,15 @@ namespace WinFormsApp1
                 return;
             }
 
+            string browserPath = _browserPathBox.Text.Trim();
+            if (browserPath.Length > 0 && !File.Exists(browserPath))
+            {
+                MessageBox.Show(this,
+                    "指定されたブラウザが見つかりません。パスを確認するか、空欄にしてFirefox ESRの自動検出にしてください。",
+                    "サーバー設定", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (_maxMemoryBox.Value < _minMemoryBox.Value)
             {
                 MessageBox.Show(this,
@@ -199,6 +224,7 @@ namespace WinFormsApp1
             Settings.JavaPath = string.IsNullOrWhiteSpace(_javaPathBox.Text) ? "java" : _javaPathBox.Text.Trim();
             Settings.WorkingDirectory = _workingDirectoryBox.Text.Trim();
             Settings.BackupDirectory = _backupDirectoryBox.Text.Trim();
+            Settings.BrowserPath = browserPath;
             Settings.ExtraArguments = _extraArgumentsBox.Text.Trim();
             Settings.MinMemoryMb = (int)_minMemoryBox.Value;
             Settings.MaxMemoryMb = (int)_maxMemoryBox.Value;

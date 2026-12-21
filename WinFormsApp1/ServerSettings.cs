@@ -33,6 +33,9 @@ namespace WinFormsApp1
         /// <summary>バックアップ保存先の初期フォルダ。空なら未指定。</summary>
         public string BackupDirectory { get; set; } = "";
 
+        /// <summary>URLを開くブラウザの実行ファイル。空ならFirefox ESRを自動検出する。</summary>
+        public string BrowserPath { get; set; } = "";
+
         public static string SettingsFilePath =>
             Path.Combine(AppContext.BaseDirectory, "settings.json");
 

@@ -42,6 +42,38 @@ PDF版はこちらから閲覧できます：
 - Windows Serverは**Standardエディションのみ公式サポート**。  
   DatacenterやEnterpriseは動作する場合がありますがサポート外です。
 
+### セットアップ（インストーラー）の作成と導入
+
+`setup.exe` の生成は**Windows上での作業**です（リポジトリの整備だけでは生成されません）。
+
+**前提（ビルドするPC）**
+
+- Windows（x64）
+- .NET 8 SDK
+- Inno Setup 6（`setup.exe` 生成に必要。未導入の場合は `winget install JRSoftware.InnoSetup`、または https://jrsoftware.org/isdl.php から入手）
+
+**手順**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build_setup.ps1
+# バージョンを指定する場合: .\build_setup.ps1 -Version 1.9.1
+```
+
+- `WinFormsApp1` を自己完結（win-x64・単一ファイル）で `publish\win-x64\` に発行し、Inno Setup があれば `Installer\ShellLauncher.iss` をコンパイルして `dist\ShellLauncher-Setup-<バージョン>.exe` を生成します。
+- 自己完結版のため、導入先PCに .NET ランタイムは不要です。ただしマイクラサーバー用の **Java とサーバーjarは含まれません**（各自入手し、「サーバー管理」画面でjarを選択してください）。
+- Inno Setup が無い場合は発行のみ行われ、案内が表示されます。その場合は `publish\win-x64\` の中身をそのまま `C:\Windows\ShellLauncher\` へコピーしても導入できます。
+
+**導入時の注意**
+
+- 既定のインストール先は `C:\Windows\ShellLauncher` で、管理者権限が必要です。シェル登録パスがこの場所を前提としているため、インストール先は変更しないでください。実行ファイル名は `WinFormsApp1.exe` のままです。
+- 初期値の `settings.json`（`Installer\settings.json`）が同梱されます。既に `settings.json` がある場合は上書きされず、アンインストール時も残るため、設定は再インストール後も引き継がれます。完全に消す場合は手動で削除してください。
+- スタートメニューにショートカットを作成します（デスクトップショートカットは任意選択）。
+
+**従来のMSIインストーラー（`Installer\Installer.vdproj`）**
+
+- Visual Studio と「Microsoft Visual Studio Installer Projects」拡張機能で Release ビルドすると `Installer\Release\setup.exe` と `.msi` が生成されます。こちらはフレームワーク依存版で、ブートストラッパが .NET デスクトップ ランタイム 8 (x64) を前提条件として導入します。`settings.json` 初期値とデスクトップ／スタートメニューのショートカットを含みます。
+- Inno Setup 版とMSI版は別製品として扱われるため、**併用インストールはせず**、切り替える場合は先に片方をアンインストールしてください（`settings.json` は残ります）。
+
 ---
 
 ## ✅ サポート対象OS

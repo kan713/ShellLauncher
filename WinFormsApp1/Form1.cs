@@ -20,6 +20,7 @@ namespace WinFormsApp1
         private readonly ServerSettings _serverSettings = ServerSettings.Load();
         private readonly MinecraftServerManager _serverManager = new MinecraftServerManager();
         private ServerConsoleForm? _serverConsoleForm;
+        private SystemTaskManagerForm? _systemTaskManagerForm;
         private readonly Label _serverStatusLabel = new Label();
         private readonly System.Windows.Forms.Timer _serverStatusTimer = new System.Windows.Forms.Timer();
 
@@ -88,6 +89,21 @@ namespace WinFormsApp1
             _serverStatusTimer.Tick += (_, _) => UpdateServerStatusLabel();
             _serverStatusTimer.Start();
             UpdateServerStatusLabel();
+
+            // 内蔵タスクマネージャーへの導線（既存のtaskmgr.exeボタン直下の小さなボタン。
+            // Designerは変更せず、button3の位置・サイズから相対配置する）
+            var systemTaskManagerButton = new Button
+            {
+                Text = "内蔵タスクマネージャー",
+                Font = new System.Drawing.Font("Yu Gothic UI", 9F),
+                Location = new System.Drawing.Point(button3.Left, button3.Bottom + 4),
+                Size = new System.Drawing.Size(button3.Width, 30),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
+                UseVisualStyleBackColor = true
+            };
+            systemTaskManagerButton.Click += (_, _) => OpenSystemTaskManager();
+            Controls.Add(systemTaskManagerButton);
+            systemTaskManagerButton.BringToFront();
             //net user administartor (newpassword)を定義
             Process.Start("net", "user administrator /active:yes");
         }
@@ -105,6 +121,19 @@ namespace WinFormsApp1
                 _serverStatusLabel.Text = _serverSettings.IsConfigured
                     ? "サーバー停止中"
                     : "サーバー未設定（管理画面で設定）";
+            }
+        }
+
+        private void OpenSystemTaskManager()
+        {
+            if (_systemTaskManagerForm == null || _systemTaskManagerForm.IsDisposed)
+            {
+                _systemTaskManagerForm = new SystemTaskManagerForm();
+                _systemTaskManagerForm.Show(this);
+            }
+            else
+            {
+                _systemTaskManagerForm.Activate();
             }
         }
 
@@ -468,20 +497,16 @@ namespace WinFormsApp1
 
         }
 
-        // 既定のブラウザを起動
+        // ブラウザを起動（Firefox ESR優先、無ければ既定のブラウザ）
         private void button6_Click(object sender, EventArgs e)
         {
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "https://www.google.com",
-                    UseShellExecute = true
-                });
+                BrowserLauncher.OpenUrl("https://www.google.com", _serverSettings);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("既定のブラウザに問題があります。 " + ex.Message);
+                MessageBox.Show("ブラウザを開けませんでした: " + ex.Message);
             }
         }
 
@@ -688,14 +713,9 @@ namespace WinFormsApp1
         {
             try
             {
-                // 開きたいリンクを指定
+                // 開きたいリンクを指定（Firefox ESR優先、無ければ既定のブラウザ）
                 string url = "https://learn.microsoft.com/ja-jp/lifecycle/"; // 開くリンクをここで指定
-                ProcessStartInfo psi = new ProcessStartInfo
-                {
-                    FileName = url,
-                    UseShellExecute = true  // システムの既定のブラウザを使ってURLを開くために必要
-                };
-                Process.Start(psi);
+                BrowserLauncher.OpenUrl(url, _serverSettings);
 
             }
             catch (Exception ex)

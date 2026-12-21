@@ -16,6 +16,7 @@ namespace WinFormsApp1
         private readonly Button _stopButton = new Button();
         private readonly Button _restartButton = new Button();
         private readonly System.Windows.Forms.Timer _statusTimer = new System.Windows.Forms.Timer();
+        private ServerTaskManagerForm? _taskManagerForm;
 
         public ServerConsoleForm(MinecraftServerManager manager, ServerSettings settings)
         {
@@ -24,8 +25,8 @@ namespace WinFormsApp1
 
             Text = "サーバー管理";
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(900, 560);
-            MinimumSize = new Size(640, 400);
+            ClientSize = new Size(980, 560);
+            MinimumSize = new Size(800, 400);
             StartPosition = FormStartPosition.CenterParent;
 
             var topPanel = new FlowLayoutPanel
@@ -39,12 +40,15 @@ namespace WinFormsApp1
             _stopButton.Text = "停止";
             _restartButton.Text = "再起動";
             var settingsButton = new Button { Text = "設定" };
-            foreach (var button in new[] { _startButton, _stopButton, _restartButton, settingsButton })
+            var taskManagerButton = new Button { Text = "タスクマネージャー" };
+            foreach (var button in new[] { _startButton, _stopButton, _restartButton, settingsButton, taskManagerButton })
             {
                 button.Width = 84;
                 button.Height = 32;
                 button.Margin = new Padding(0, 0, 8, 0);
             }
+
+            taskManagerButton.Width = 150;
 
             _statusLabel.AutoSize = true;
             _statusLabel.Margin = new Padding(8, 8, 0, 0);
@@ -54,6 +58,7 @@ namespace WinFormsApp1
             topPanel.Controls.Add(_stopButton);
             topPanel.Controls.Add(_restartButton);
             topPanel.Controls.Add(settingsButton);
+            topPanel.Controls.Add(taskManagerButton);
             topPanel.Controls.Add(_statusLabel);
 
             _consoleBox.Multiline = true;
@@ -87,6 +92,7 @@ namespace WinFormsApp1
             _stopButton.Click += async (_, _) => await StopServerAsync();
             _restartButton.Click += async (_, _) => await RestartServerAsync();
             settingsButton.Click += (_, _) => OpenSettings();
+            taskManagerButton.Click += (_, _) => OpenTaskManager();
             sendButton.Click += (_, _) => SendCommand();
             _commandBox.KeyDown += (_, e) =>
             {
@@ -181,6 +187,19 @@ namespace WinFormsApp1
             finally
             {
                 UpdateStatus();
+            }
+        }
+
+        private void OpenTaskManager()
+        {
+            if (_taskManagerForm == null || _taskManagerForm.IsDisposed)
+            {
+                _taskManagerForm = new ServerTaskManagerForm(_manager, _settings);
+                _taskManagerForm.Show(this);
+            }
+            else
+            {
+                _taskManagerForm.Activate();
             }
         }
 
