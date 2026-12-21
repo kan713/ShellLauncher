@@ -1,0 +1,36 @@
+name: Build setup.exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'WinFormsApp1/**'
+      - 'Installer/**'
+      - 'build_setup.ps1'
+      - '.github/workflows/build-setup.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build setup.exe
+        shell: powershell
+        run: .\build_setup.ps1
+
+      - name: Upload setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellLauncher-Setup
+          path: dist/*.exe
+          if-no-files-found: error
