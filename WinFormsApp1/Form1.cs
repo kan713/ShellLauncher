@@ -16,6 +16,13 @@ namespace WinFormsApp1
         private SoundPlayer player;
         private string edition;
 
+        // 内蔵マイクラサーバー管理（外部アプリ依存なし）
+        private readonly ServerSettings _serverSettings = ServerSettings.Load();
+        private readonly MinecraftServerManager _serverManager = new MinecraftServerManager();
+        private ServerConsoleForm? _serverConsoleForm;
+        private readonly Label _serverStatusLabel = new Label();
+        private readonly System.Windows.Forms.Timer _serverStatusTimer = new System.Windows.Forms.Timer();
+
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (timer1 != null)
@@ -23,6 +30,9 @@ namespace WinFormsApp1
                 timer1.Stop();
                 timer1.Dispose();
             }
+            _serverStatusTimer.Stop();
+            _serverStatusTimer.Dispose();
+            _serverManager.Dispose();
         }
 
         private void StartProcess(string fileName, string arguments = "")
@@ -54,12 +64,61 @@ namespace WinFormsApp1
                 Application.Exit(); // エディションが一致しない場合はアプリケーションを終了
                 Process.Start("explorer.exe");
             }
-            else
+            else if (_serverSettings.IsConfigured)
             {
-                Process.Start("C:\\MCS\\mcss.exe");
+                // 設定済みなら内蔵管理でサーバーを自動起動する（従来のMCSS自動起動の置き換え）
+                try
+                {
+                    _serverManager.Start(_serverSettings);
+                }
+                catch
+                {
+                    // 起動失敗はサーバー管理画面のログで確認できるため、ここでは止めない
+                }
             }
+
+            // サーバー状態表示（サーバー管理ボタンの下）
+            _serverStatusLabel.Location = new System.Drawing.Point(408, 630);
+            _serverStatusLabel.Size = new System.Drawing.Size(315, 28);
+            _serverStatusLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            _serverStatusLabel.Font = new System.Drawing.Font("Yu Gothic UI", 11F, System.Drawing.FontStyle.Bold);
+            _serverStatusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            Controls.Add(_serverStatusLabel);
+            _serverStatusTimer.Interval = 1000;
+            _serverStatusTimer.Tick += (_, _) => UpdateServerStatusLabel();
+            _serverStatusTimer.Start();
+            UpdateServerStatusLabel();
             //net user administartor (newpassword)を定義
             Process.Start("net", "user administrator /active:yes");
+        }
+
+        private void UpdateServerStatusLabel()
+        {
+            if (_serverManager.IsRunning)
+            {
+                TimeSpan uptime = _serverManager.Uptime;
+                double memoryMb = _serverManager.WorkingSetBytes / 1024.0 / 1024.0;
+                _serverStatusLabel.Text = $"サーバー起動中 {uptime:hh\\:mm\\:ss} / {memoryMb:F0} MB";
+            }
+            else
+            {
+                _serverStatusLabel.Text = _serverSettings.IsConfigured
+                    ? "サーバー停止中"
+                    : "サーバー未設定（管理画面で設定）";
+            }
+        }
+
+        private void OpenServerConsole()
+        {
+            if (_serverConsoleForm == null || _serverConsoleForm.IsDisposed)
+            {
+                _serverConsoleForm = new ServerConsoleForm(_serverManager, _serverSettings);
+                _serverConsoleForm.Show(this);
+            }
+            else
+            {
+                _serverConsoleForm.Activate();
+            }
         }
 
         /// <summary>
@@ -409,7 +468,7 @@ namespace WinFormsApp1
 
         }
 
-        // Firefoxを起動
+        // 既定のブラウザを起動
         private void button6_Click(object sender, EventArgs e)
         {
             try
@@ -472,10 +531,10 @@ namespace WinFormsApp1
             DateTime d = DateTime.Now;
             label4.Text = d.ToString("HH:mm:ss");
         }
-        //サーバーソフト起動
+        //サーバー管理画面（内蔵コンソール）を開く
         private void button9_Click(object sender, EventArgs e)
         {
-            Process.Start("C:\\MCS\\mcss.exe");
+            OpenServerConsole();
         }
 
         //          緊       急       自       爆       プ       ロ       ト       コ       ル
@@ -541,81 +600,75 @@ namespace WinFormsApp1
         }
 
 
-        private void button11_Click(object sender, EventArgs e)
+        // サーバーファイルのバックアップ（内蔵ZIP圧縮、外部アプリ不要）
+        private async void button11_Click(object sender, EventArgs e)
         {
+            string sourcePath = _serverSettings.EffectiveWorkingDirectory;
+            if (!_serverSettings.IsConfigured || !Directory.Exists(sourcePath)
+                || !Directory.EnumerateFileSystemEntries(sourcePath).Any())
+            {
+                MessageBox.Show(
+                    "バックアップ対象のサーバーフォルダが未設定か空です。\nサーバー管理画面の設定でjarと作業フォルダを確認してください。",
+                    "警告",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
             using (SaveFileDialog saveFileDialog = new SaveFileDialog())
             {
                 saveFileDialog.Filter = "ZIPファイル (*.zip)|*.zip";
                 saveFileDialog.Title = "保存場所を選択してください";
-                saveFileDialog.FileName = "backup.zip"; // 初期ファイル名（任意）
-
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                saveFileDialog.FileName = $"backup_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
+                if (!string.IsNullOrWhiteSpace(_serverSettings.BackupDirectory)
+                    && Directory.Exists(_serverSettings.BackupDirectory))
                 {
-                    string selectedPath = saveFileDialog.FileName;
-
-                    // 保存先がCドライブ直下かどうかチェック（デスクトップは除く）
-                    if (IsCDriveOutsideDesktop(selectedPath))
-                    {
-                        MessageBox.Show(
-                            "Cドライブ以外の場所を選択してください。\nUSBメモリ、外付けドライブなど正しく認識できてるか確認してください。",
-                            "エラー",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error);
-                        return;
-                    }
-
-                    try
-                    {
-                        string sevenZipPath = @"C:\Program Files\7-Zip\7z.exe";
-                        string sourcePath = @"C:\MCS\servers\";
-
-                        if (!Directory.Exists(sourcePath) || !Directory.EnumerateFileSystemEntries(sourcePath).Any())
-                        {
-                            MessageBox.Show(
-                                "圧縮対象のフォルダが空です。\nフォルダが存在するか再度確認してから実行してください。",
-                                "警告",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Warning);
-                            return;
-                        }
-
-                        // 圧縮コマンド作成（指定したファイル名で保存）
-                        string arguments = $"a \"{selectedPath}\" \"{sourcePath}\\*\"";
-
-                        ProcessStartInfo processStartInfo = new ProcessStartInfo
-                        {
-                            FileName = sevenZipPath,
-                            Arguments = arguments,
-                            CreateNoWindow = true,
-                            UseShellExecute = false
-                        };
-
-                        using (Process process = Process.Start(processStartInfo))
-                        {
-                            process.WaitForExit();
-                        }
-
-                        MessageBox.Show("ファイルが正常に保存されました。", "成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(
-                            "保存に失敗しました。\n7zipがインストールされてないか、フォルダのアクセス権限がありません。\nエラー内容: " + ex.Message,
-                            "エラー",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error);
-                    }
+                    saveFileDialog.InitialDirectory = _serverSettings.BackupDirectory;
                 }
-                else
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
                 {
                     MessageBox.Show("保存がキャンセルされました。", "キャンセル", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                string selectedPath = saveFileDialog.FileName;
+
+                // 保存先がCドライブ直下かどうかチェック（デスクトップは除く）
+                if (IsCDriveOutsideDesktop(selectedPath))
+                {
+                    MessageBox.Show(
+                        "Cドライブ以外の場所を選択してください。\nUSBメモリ、外付けドライブなど正しく認識できてるか確認してください。",
+                        "エラー",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+
+                button11.Enabled = false;
+                try
+                {
+                    var result = await BackupService.CreateBackupAsync(sourcePath, selectedPath);
+                    string message = $"バックアップが完了しました。\n{result.FileCount} ファイルを保存しました。";
+                    if (result.SkippedCount > 0)
+                    {
+                        message += $"\n使用中で読めなかった {result.SkippedCount} ファイルはスキップしました。";
+                    }
+                    MessageBox.Show(message, "成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "保存に失敗しました。\nフォルダのアクセス権限や空き容量を確認してください。\nエラー内容: " + ex.Message,
+                        "エラー",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    button11.Enabled = true;
                 }
             }
-        }
-
-        private void CompressFolder(string v, string selectedPath)
-        {
-            throw new NotImplementedException();
         }
 
         // Cドライブ直下かつデスクトップ以外の場所を選択したか確認
@@ -637,8 +690,6 @@ namespace WinFormsApp1
             {
                 // 開きたいリンクを指定
                 string url = "https://learn.microsoft.com/ja-jp/lifecycle/"; // 開くリンクをここで指定
-                Process.Start("C:\\Program Files\\Mozilla Firefox\\Firefox.exe", url);
-
                 ProcessStartInfo psi = new ProcessStartInfo
                 {
                     FileName = url,
@@ -726,7 +777,7 @@ namespace WinFormsApp1
                     "このソフトウェア ライセンス付与状況: エンドユーザーに使用のみを許可\n" +
                     "このソフトウェアの著作権: ゆっくりFredに基づきます\n\n" +
                     "OSライセンス: © Microsoft Corporation, All right reserved\n" +
-                    "サーバー ソフトウェアライセンス: © 2011-2025 MC Server Soft. All Rights Reserved. Minecraft is copyright Mojang AB and is not affiliated with MC Server Soft.\n" +
+                    "サーバー管理: 本ソフトウェア内蔵（外部アプリ不要）。Minecraft is copyright Mojang AB.\n" +
                     "\n本ソフトウェアの再配布等は固く禁止されております。",  // ダイアログのメッセージ
                     "ソフトウェアのバージョン情報",               // ダイアログのタイトル
                     MessageBoxButtons.OK,  // 「はい」と「いいえ」のボタンを表示

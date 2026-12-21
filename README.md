@@ -36,7 +36,7 @@ PDF版はこちらから閲覧できます：
 ## 🛠 改変・導入について
 
 - 改変は**自分のPCまたはサーバーでのみ**行ってください。
-- MC Server Softの**利用を前提条件としてます**
+- マイクラサーバー管理は**内蔵**しています（MC Server Soft等の外部アプリは不要）。「サーバー管理」画面の設定でサーバーjarを選択してください。設定は実行ファイルと同じフォルダの `settings.json` に保存されます
 - OSに組み込む場合は、安定した環境で作業してください。  
 - 対応OSはすべて**Windows依存**です。  
 - Windows Serverは**Standardエディションのみ公式サポート**。  
@@ -91,7 +91,7 @@ PDF版はこちらから閲覧できます：
 ## 💻 OSに組み込む場合の注意
 
 - `install.wim`などに組み込む場合は、ライセンスを必ず確認してください：  
-  - MC Server Soft  
+  - Minecraftサーバーjar（各自入手）  
   - Microsoft Windows  
   - 本ソフトウェアのライセンス条項  
 - 現在のリリースはすべて**ベータ版**です。
@@ -132,6 +132,7 @@ PDF version:
 
 - Modify only on your **own computer or server**.  
 - Integrate into OS only on **stable environments**.  
+- Minecraft server management is **built in** (no external apps such as MC Server Soft, 7-Zip or Firefox required). Select the server jar in the server management settings; settings are stored in `settings.json` next to the executable.
 - Requires **Windows Server OS**.  
 - Only **Standard Edition** supported; Datacenter or Enterprise may work but are not officially supported.
 
@@ -182,7 +183,7 @@ May cause **unexpected errors** or **kernel mismatches**.
 ## 💻 Notes for OS Integration
 
 - When integrating into `install.wim`, read all licenses:  
-  - MC Server Soft  
+  - Minecraftサーバーjar（各自入手）  
   - Microsoft Windows  
   - This Software License Agreement  
 - All releases are **beta versions**.
