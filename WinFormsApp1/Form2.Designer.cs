@@ -39,64 +39,71 @@
             // 
             // label1
             // 
-            label1.AutoSize = true;
+            label1.AutoSize = false;
             label1.Font = new Font("Yu Gothic UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            label1.Location = new Point(75, 24);
+            label1.Location = new Point(24, 20);
+            label1.TabStop = false;
             label1.Name = "label1";
-            label1.Size = new Size(247, 30);
-            label1.TabIndex = 0;
+            label1.Size = new Size(372, 30);
+            label1.TabIndex = 10;
             label1.Text = "ユーザー名とパスワードを入力";
             // 
             // textBox1
             // 
-            textBox1.Location = new Point(75, 121);
+            textBox1.Location = new Point(24, 94);
+            textBox1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(247, 23);
-            textBox1.TabIndex = 1;
+            textBox1.Size = new Size(372, 23);
+            textBox1.TabIndex = 0;
             // 
             // textBox2
             // 
-            textBox2.Location = new Point(75, 170);
+            textBox2.Location = new Point(24, 156);
+            textBox2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             textBox2.Name = "textBox2";
-            textBox2.Size = new Size(247, 23);
-            textBox2.TabIndex = 2;
+            textBox2.Size = new Size(372, 23);
+            textBox2.TabIndex = 1;
             // 
             // label2
             // 
-            label2.AutoSize = true;
+            label2.AutoSize = false;
             label2.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            label2.Location = new Point(71, 98);
+            label2.Location = new Point(24, 70);
+            label2.TabStop = false;
             label2.Name = "label2";
-            label2.Size = new Size(68, 20);
-            label2.TabIndex = 3;
+            label2.Size = new Size(372, 20);
+            label2.TabIndex = 11;
             label2.Text = "ユーザー名";
             // 
             // label3
             // 
-            label3.AutoSize = true;
+            label3.AutoSize = false;
             label3.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            label3.Location = new Point(71, 147);
+            label3.Location = new Point(24, 132);
+            label3.TabStop = false;
             label3.Name = "label3";
-            label3.Size = new Size(64, 20);
-            label3.TabIndex = 4;
+            label3.Size = new Size(372, 20);
+            label3.TabIndex = 12;
             label3.Text = "パスワード";
             // 
             // button1
             // 
-            button1.Location = new Point(207, 215);
+            button1.Location = new Point(164, 205);
+            button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             button1.Name = "button1";
-            button1.Size = new Size(91, 33);
-            button1.TabIndex = 5;
+            button1.Size = new Size(110, 36);
+            button1.TabIndex = 2;
             button1.Text = "確定";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
             // button2
             // 
-            button2.Location = new Point(304, 215);
+            button2.Location = new Point(286, 205);
+            button2.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             button2.Name = "button2";
-            button2.Size = new Size(91, 33);
-            button2.TabIndex = 6;
+            button2.Size = new Size(110, 36);
+            button2.TabIndex = 3;
             button2.Text = "キャンセル";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
@@ -104,8 +111,16 @@
             // Form2
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
+            AcceptButton = button1;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(409, 261);
+            CancelButton = button2;
+            ClientSize = new Size(420, 265);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            MinimumSize = new Size(360, 265);
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
             Controls.Add(button2);
             Controls.Add(button1);
             Controls.Add(label3);

