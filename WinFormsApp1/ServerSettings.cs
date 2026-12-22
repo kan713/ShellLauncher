@@ -7,6 +7,13 @@ namespace WinFormsApp1
     /// 内蔵マイクラサーバー管理の設定。
     /// 実行ファイルと同じフォルダの settings.json に保存する。
     /// </summary>
+    public class GenericApp
+    {
+        public string Name { get; set; } = "";
+        public string Path { get; set; } = "";
+        public string Arguments { get; set; } = "";
+    }
+
     public class ServerSettings
     {
         /// <summary>サーバーjarのフルパス。未設定なら空。</summary>
@@ -35,6 +42,24 @@ namespace WinFormsApp1
 
         /// <summary>URLを開くブラウザの実行ファイル。空ならFirefox ESRを自動検出する。</summary>
         public string BrowserPath { get; set; } = "";
+
+        /// <summary>動作プロファイル。"minecraft"（現行）/ "anything"（汎用）/ "signage"（デジタルサイネージ）。</summary>
+        public string Profile { get; set; } = "minecraft";
+
+        /// <summary>サイネージ用コンテンツ（画像）フォルダ。空なら実行ファイル横の signage フォルダ。</summary>
+        public string SignageContentDirectory { get; set; } = "";
+
+        /// <summary>サイネージのスライド間隔（秒）。</summary>
+        public int SignageSlideSeconds { get; set; } = 10;
+
+        /// <summary>サイネージ下部テロップ文。空なら非表示。</summary>
+        public string SignageTickerText { get; set; } = "";
+
+        /// <summary>サイネージ管理ロック解除PIN。</summary>
+        public string AdminPin { get; set; } = "0000";
+
+        /// <summary>汎用プロファイルで表示する任意アプリ。</summary>
+        public System.Collections.Generic.List<GenericApp> GenericApps { get; set; } = new();
 
         public static string SettingsFilePath =>
             Path.Combine(AppContext.BaseDirectory, "settings.json");

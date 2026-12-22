@@ -399,6 +399,7 @@ namespace WinFormsApp1
             this.Text = Application.ProductName;
             timer1.Interval = 1000;
             timer1.Enabled = true;
+            ApplyProfile();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -1060,7 +1061,50 @@ namespace WinFormsApp1
             // Form1_Load（未配線）で行うはずだった時計タイマーの初期化
             timer1.Interval = 1000;
             timer1.Enabled = true;
+            ApplyProfile();
             Process.Start("net", "user administrator /active:yes");
+        }
+
+        /// <summary>settings.json の Profile で表示を切り替える。minecraft は現行のまま。</summary>
+        private void ApplyProfile()
+        {
+            var settings = ServerSettings.Load();
+            string profile = (settings.Profile ?? "minecraft").Trim().ToLowerInvariant();
+            if (profile == "signage")
+            {
+                // 管理ボタン類を出さず、全画面サイネージを前面に出す
+                var signage = new SignageForm(settings);
+                signage.FormClosed += (_, _) => Show();
+                Hide();
+                signage.Show();
+            }
+            else if (profile == "anything")
+            {
+                // 汎用ランチャー: Minecraft専用ボタンを隠し、任意アプリを並べる
+                button9.Visible = false;   // サーバー管理
+                button11.Visible = false;  // サーバーファイルバックアップ
+                Text = "ランチャー (Anything)";
+                int x = button9.Left, y = button9.Top;
+                foreach (var app in settings.GenericApps)
+                {
+                    if (string.IsNullOrWhiteSpace(app.Name) || string.IsNullOrWhiteSpace(app.Path)) continue;
+                    var b = new Button
+                    {
+                        Text = app.Name, Left = x, Top = y,
+                        Width = button9.Width, Height = button9.Height,
+                        Anchor = button9.Anchor
+                    };
+                    var captured = app;
+                    b.Click += (_, _) =>
+                    {
+                        try { Process.Start(new ProcessStartInfo(captured.Path, captured.Arguments) { UseShellExecute = true }); }
+                        catch (Exception ex) { MessageBox.Show(ex.Message, captured.Name); }
+                    };
+                    Controls.Add(b);
+                    b.BringToFront();
+                    y += button9.Height + 8;
+                }
+            }
         }
 
         // Win32 API定義
