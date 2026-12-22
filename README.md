@@ -237,3 +237,6 @@ Contact the author before modifying or redistributing.
 - `minecraft`（main）: 現行のMinecraftサーバー向けシェル。
 - `anything`（Anythingブランチ）: 汎用ランチャー。サーバー管理ボタンを隠し、`GenericApps`（Name/Path/Arguments）の任意アプリを並べます。
 - `signage`（Digital-Signageブランチ）: デジタルサイネージ。管理ボタン類を出さず全画面スライドショー（`SignageContentDirectory`、空なら実行ファイル横の `signage` フォルダ）、時計・テロップ（`SignageTickerText`）表示。画像の差し替えは再読込で反映。管理画面へは右下「管理」またはEscからPIN（`AdminPin`、既定0000）で戻ります。
+
+
+> このブランチは **Anything (generic launcher)** モデルです。既定プロファイルは `anything` です。

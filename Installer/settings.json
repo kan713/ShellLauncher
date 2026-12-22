@@ -8,10 +8,16 @@
   "AutoRestart": false,
   "BackupDirectory": "",
   "BrowserPath": "",
-  "Profile": "minecraft",
+  "Profile": "anything",
   "SignageContentDirectory": "",
   "SignageSlideSeconds": 10,
   "SignageTickerText": "",
   "AdminPin": "0000",
-  "GenericApps": []
+  "GenericApps": [
+    {
+      "Name": "メモ帳",
+      "Path": "notepad.exe",
+      "Arguments": ""
+    }
+  ]
 }
