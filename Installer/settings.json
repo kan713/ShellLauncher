@@ -8,10 +8,10 @@
   "AutoRestart": false,
   "BackupDirectory": "",
   "BrowserPath": "",
-  "Profile": "minecraft",
+  "Profile": "signage",
   "SignageContentDirectory": "",
   "SignageSlideSeconds": 10,
-  "SignageTickerText": "",
+  "SignageTickerText": "お知らせをここに表示します",
   "AdminPin": "0000",
   "GenericApps": []
 }
