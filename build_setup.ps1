@@ -22,7 +22,7 @@
 param(
     # Version stamped into the exe and the setup file name.
     # Keep in sync with ProductVersion in Installer\Installer.vdproj.
-    [string]$Version = "1.9.0",
+    [string]$Version = "2.0.0",
 
     [string]$Configuration = "Release",
 

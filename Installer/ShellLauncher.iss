@@ -4,7 +4,7 @@
 ;   1. Run ..\build_setup.ps1 from the repository root
 ;      (it publishes the self-contained single-file exe and then calls ISCC).
 ;   2. Or compile manually after publishing:
-;        ISCC.exe /DMyAppVersion=1.9.0 ShellLauncher.iss
+;        ISCC.exe /DMyAppVersion=2.0.0 ShellLauncher.iss
 ;
 ; The published exe is expected in ..\publish\win-x64\WinFormsApp1.exe
 ; (self-contained win-x64 single file, so no .NET runtime is required).
@@ -20,7 +20,7 @@
 #define MyAppExeName "WinFormsApp1.exe"
 #define MyAppPublisher "ykfred_699"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.9.0"
+  #define MyAppVersion "2.0.0"
 #endif
 
 [Setup]
